@@ -89,8 +89,6 @@ Page {
         id: bar
         visible: page.open === ""
         Layout.fillWidth: true
-        Layout.leftMargin: 16
-        Layout.rightMargin: 16
         Layout.bottomMargin: 8
         placeholder: "Search options, e.g. printing, bluetooth, firewall"
         onTextChanged: { page.query = text; wait.restart() }
@@ -98,8 +96,6 @@ Page {
     Flow {
         visible: page.open === "" && page.query === ""
         Layout.fillWidth: true
-        Layout.leftMargin: 16
-        Layout.rightMargin: 16
         Layout.bottomMargin: 8
         spacing: 8
         Repeater {
@@ -114,7 +110,6 @@ Page {
         // every setting the app wrote comes out at once (asked first: type the phrase)
         Button {
             Layout.topMargin: 12
-            Layout.rightMargin: 8
             variant: "text"
             icon: "clear_all"
             text: "Clear all"
@@ -176,7 +171,7 @@ Page {
         readonly property var d: page.detail
         visible: page.open !== "" && !page.reading && !!d
         Layout.fillWidth: true
-        spacing: 0
+        spacing: 2
         // the type without "null or": what the editor is
         readonly property string base: d ? d.type.replace(/^null or /, "") : ""
         readonly property var choices: {
@@ -235,31 +230,34 @@ Page {
                 onClicked: page.menu.open(this, one.choices, one.choices, one.value, v => page.set(JSON.stringify(v), false))
             }
         }
-        RowLayout {
+        ListRow {
             visible: (one.kind === "number" || one.kind === "text" || one.kind === "nix") && one.d.settable
-            Layout.fillWidth: true
-            Layout.margins: 16
-            spacing: 12
-            TextField {
-                id: field
+            icon: "edit"
+            label: one.kind === "nix" ? "A Nix value" : one.kind === "number" ? "A number" : "Text"
+            help: one.kind === "nix" ? "Written as it is, e.g. [ \"a\" \"b\" ] or { x = 1; }. The config is checked before it's kept." : "Takes effect at the next build"
+            under: RowLayout {
                 Layout.fillWidth: true
-                mono: one.kind !== "text"
-                label: one.kind === "nix" ? "A Nix value (" + one.base + ")" : one.kind === "number" ? "A number" : "Text"
-                supporting: one.kind === "nix" ? "Written as it is, e.g. [ \"a\" \"b\" ] or { x = 1; }. The config is checked before it's kept." : ""
-                text: one.value === null || one.value === undefined ? "" : one.kind === "text" ? String(one.value) : one.kind === "number" ? String(one.value) : ""
-                onSubmitted: setBtn.clicked()
-            }
-            Button {
-                id: setBtn
-                text: page.saving ? "Checking…" : "Set"
-                enabled: !page.saving && field.typed !== ""
-                onClicked: {
-                    if (one.kind === "number") {
-                        const v = Number(field.typed)
-                        if (isNaN(v)) { app.say("That isn't a number", "error"); return }
-                        page.set(JSON.stringify(v), false)
-                    } else if (one.kind === "text") page.set(JSON.stringify(field.typed), false)
-                    else page.set(field.typed, true)
+                spacing: 8
+                TextField {
+                    id: field
+                    Layout.fillWidth: true
+                    mono: one.kind !== "text"
+                    label: one.base
+                    text: one.value === null || one.value === undefined ? "" : one.kind === "text" ? String(one.value) : one.kind === "number" ? String(one.value) : ""
+                    onSubmitted: setBtn.clicked()
+                }
+                Button {
+                    id: setBtn
+                    text: page.saving ? "Checking…" : "Set"
+                    enabled: !page.saving && field.typed !== ""
+                    onClicked: {
+                        if (one.kind === "number") {
+                            const v = Number(field.typed)
+                            if (isNaN(v)) { app.say("That isn't a number", "error"); return }
+                            page.set(JSON.stringify(v), false)
+                        } else if (one.kind === "text") page.set(JSON.stringify(field.typed), false)
+                        else page.set(field.typed, true)
+                    }
                 }
             }
         }

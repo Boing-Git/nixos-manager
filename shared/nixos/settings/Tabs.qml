@@ -10,6 +10,7 @@ Item {
     property var model: []
     property string current: ""
     signal picked(string id)
+    onPicked: Sounds.play("tap")
 
     implicitHeight: 48
     readonly property int index: Math.max(0, model.findIndex(t => t.id === current))

@@ -11,6 +11,7 @@ Item {
     property string current: ""
     property bool mono: false
     signal picked(string id)
+    onPicked: Sounds.play("tap")
 
     implicitHeight: 40
     implicitWidth: row.implicitWidth

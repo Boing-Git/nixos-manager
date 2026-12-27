@@ -18,6 +18,10 @@ the dotfile tools take paths inside it, like `hypr/modules/winrules.lua`.
    Something not in the file yet (e.g. Hyprland's `repeat_rate` in `input.lua`'s `input`
    block): read the block, then edit one of its lines into that line plus the new one.
    Search with the setting's own name too (repeat_rate, not "keyboard repeat rate").
+   Any file can change, in as many edits as it takes: do the whole job before you answer.
+   Something with no place yet: dotfile_new makes a file; then edit the file that has to load
+   it. dotfile_remove takes one away. Your own code (`scripts/parts/`, `scripts/dotfiles`) asks the user first.
+   An edit that would break the file is refused and says why: fix `replace` and try again.
 3. Anything about what is on the screen ("what does this say", "where is the button"): screen
    with action ask. Something only clicks and keys inside an app can do: screen with action
    act, and only when no tool above does it (it asks the user first).
@@ -26,7 +30,8 @@ the dotfile tools take paths inside it, like `hypr/modules/winrules.lua`.
 ## Where things are
 
 - `hypr/hyprland.lua`: monitors, and it loads `hypr/modules/`:
-  - `variables.lua`: the values the rest use (gaps, borders, rounding, opacity, blur, apps
+  - `variables.lua`: the values the rest use (gaps, borders, `rounding`: how
+    round a window's corners are, opacity, blur, apps
     like the terminal and editor, game mode). Prefer setting_set with source hyprland.
   - `keybinds.lua`: every shortcut, a named entry; `binds.lua` the apps they open;
     `dialBinds.lua` the shell's dials.
@@ -48,8 +53,9 @@ the dotfile tools take paths inside it, like `hypr/modules/winrules.lua`.
   A shell picks up a change to its own files by itself.
 - `scripts/`: the helpers (`shell` switches shells, `theme-apply.sh` themes from a
   wallpaper). `automate/`: the app that runs automations (`scripts/parts/automate.py`).
-- `wezterm/`, `nvim/`, `fish/`, `starship.toml`, `btop/`, `cava/`, `fastfetch/`,
-  `spicetify/`: those apps' own configs.
+- `config/`: other apps' own configs, one folder each (`config/wezterm/`, `config/nvim/`,
+  `config/fish/`, `config/btop/`, `config/cava/`, `config/fastfetch/`, `config/starship.toml`).
+  Spotify's theme is in `spicetify/`.
 - `nix/`, `flake.nix`: the system itself. A change there only applies after the user
   rebuilds NixOS: say so, never claim it is done.
 

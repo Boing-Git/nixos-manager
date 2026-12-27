@@ -7,6 +7,7 @@ Item {
     id: root
     property bool checked: false
     signal toggled(bool value)
+    onToggled: value => Sounds.play(value ? "on" : "off")
 
     implicitWidth: 52
     implicitHeight: 32

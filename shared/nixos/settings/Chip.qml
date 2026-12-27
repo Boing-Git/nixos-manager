@@ -12,6 +12,7 @@ Item {
     property bool mono: false
     property bool clickable: true        // false: a label ("On", "In your list"), no Tab stop
     signal clicked()
+    onClicked: Sounds.play("tap")
 
     readonly property color content: selected ? Colors.on_secondary_container : Colors.on_surface_variant
     readonly property bool lead: icon !== "" || selected

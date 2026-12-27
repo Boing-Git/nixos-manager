@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import base, options, packages
+from . import base, options, packages, warnfix
 
 
 def diff(a, b):
@@ -36,6 +36,8 @@ def sh(cmd, pw=None):
 def run(what, arg):
     if what == "update":
         return sh(["nix", "flake", "update", "--flake", str(base.FLAKE)])
+    if what == "fix":                                       # only edits files in your flake
+        return warnfix.fix()
     pw = sys.stdin.readline().rstrip("\n")
     # -k: forget any cached ticket, so a wrong password is caught here, before anything runs
     if subprocess.run(["sudo", "-S", "-k", "-v", "-p", ""], input=pw + "\n", text=True, capture_output=True).returncode:

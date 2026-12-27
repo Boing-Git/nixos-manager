@@ -1,4 +1,5 @@
 //@ pragma AppId dotfiles.nixos
+//@ pragma Env QS_NO_RELOAD_POPUP=1
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -11,7 +12,7 @@ import "settings"
 // by scripts/parts/nixos.py; root jobs ask for your password here, once, and keep it only in
 // memory while the window is open.
 //
-//   scripts/nixos [page]          system | packages | options | discover | home | generations | unused
+//   scripts/nixos [page]          system | packages | sources | options | discover | home | generations | unused
 //
 // The sidebar's search looks through all of it at once (SearchPage).
 ShellRoot {
@@ -23,6 +24,7 @@ ShellRoot {
         { header: "Your system" },
         { id: "system", label: "Build & update", short: "Build", icon: "deployed_code_update" },
         { id: "packages", label: "Packages", icon: "package_2" },
+        { id: "sources", label: "Sources", icon: "hub" },
         { id: "options", label: "Options", icon: "tune" },
         { id: "discover", label: "Discover", icon: "explore" },
         { id: "home", label: "Home Manager", short: "Home", icon: "home" },
@@ -101,7 +103,7 @@ ShellRoot {
     function start(what, arg, title, body, done) {
         const j = { what: what, arg: arg || "", title: title, body: body, done: done || null,
                     phrase: what === "rollback" ? "switch to " + arg : phrases[what] || "" }
-        if (what === "update") { go(j); return }
+        if (what === "update" || what === "fix") { go(j); return }      // no password: they only touch your flake
         ask = j
     }
     // taking a package out of the config: asked the same way, no password (it only edits a file)
@@ -127,20 +129,23 @@ ShellRoot {
     Process {
         id: runner
         stdinEnabled: true
-        onStarted: if (app.job && app.job.what !== "update") write(app.password + "\n")
+        onStarted: if (app.job && ["update", "fix"].indexOf(app.job.what) < 0) write(app.password + "\n")
         stdout: SplitParser { onRead: line => sheet.add(line) }
         stderr: SplitParser { onRead: line => sheet.add(line) }
         onExited: code => {
             sheet.code = code
+            Sounds.play(code === 0 ? "notify" : "wrong")
             if (code === 3) {                       // the password was wrong: ask again
                 app.password = ""
                 app.wrongPassword = true
                 sheet.shown = false
+                sheet.docked = false
                 app.ask = app.job
                 return
             }
             // built for good: a temporary rebuild or going back leaves the changes still to build
             if (code === 0 && ["switch", "boot"].indexOf(app.job.what) >= 0) kept.pending = "[]"
+            if (code === 0 && app.job.what === "fix" && sheet.lines.some(l => l.startsWith("fixed: "))) app.changed("did what the warnings said")
             app.revision++
             if (app.job.done) app.job.done(code)
         }
@@ -236,7 +241,7 @@ ShellRoot {
                         readonly property bool bad: modelData.level === "error"
                         readonly property bool warn: modelData.level === "warn"
                         readonly property color ink: bad ? Colors.on_error_container : warn ? Colors.on_tertiary_container : Colors.on_surface
-                        Layout.preferredWidth: Math.min(parent.width, 880) - 32   // the page's column, its rows' inset
+                        Layout.preferredWidth: Math.min(parent.width, 880)   // the page's column
                         Layout.alignment: Qt.AlignHCenter
                         Layout.bottomMargin: 8
                         implicitHeight: banner.implicitHeight + 32
@@ -267,6 +272,7 @@ ShellRoot {
 
                     Loader { anchors.fill: parent; active: app.place === "system"; sourceComponent: Component { SystemPage {} } }
                     Loader { anchors.fill: parent; active: app.place === "packages"; sourceComponent: Component { PackagesPage {} } }
+                    Loader { anchors.fill: parent; active: app.place === "sources"; sourceComponent: Component { SourcesPage {} } }
                     Loader { anchors.fill: parent; active: app.place === "options"; sourceComponent: Component { OptionsPage {} } }
                     Loader { anchors.fill: parent; active: app.place === "discover"; sourceComponent: Component { DiscoverPage {} } }
                     Loader { anchors.fill: parent; active: app.place === "home"; sourceComponent: Component { HomePage {} } }

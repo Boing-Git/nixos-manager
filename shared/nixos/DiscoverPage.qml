@@ -97,6 +97,7 @@ Page {
         page.feedNext = 0
         page.feedNames = []
         chunks.clear()
+        page.toTop()
         page.more()
     }
     function more() {
@@ -220,24 +221,18 @@ Page {
     header: [
         Tabs {
             Layout.fillWidth: true
-            Layout.leftMargin: 16
-            Layout.rightMargin: 16
             model: [{ id: "options", label: "Options" }, { id: "apps", label: "Apps" }]
             current: page.tab
             onPicked: id => page.tab = id
         },
         SearchBar {
             Layout.fillWidth: true
-            Layout.leftMargin: 16
-            Layout.rightMargin: 16
             Layout.topMargin: 12
             placeholder: page.tab === "apps" ? "Search apps, e.g. video editor, notes" : "Search options, e.g. bluetooth, printing"
             onTextChanged: { page.query = text; wait.restart() }
         },
         RowLayout {
             Layout.fillWidth: true
-            Layout.leftMargin: 16
-            Layout.rightMargin: 8
             Layout.topMargin: 8
             Layout.bottomMargin: 8
             spacing: 8
@@ -246,8 +241,8 @@ Page {
                 role: "bodyMedium"
                 wrapMode: Text.Wrap
                 color: Colors.on_surface_variant
-                text: page.tab === "apps" ? "Tap one to add it to your packages. Rebuild to install it."
-                                          : "Tap one to turn it on. It goes into your config; rebuild to try it."
+                text: page.tab === "apps" ? "Click one to add it to your packages. Rebuild to install it."
+                                          : "Click one to turn it on. It goes into your config; rebuild to try it."
             }
             Button {
                 id: sortBtn
@@ -290,8 +285,6 @@ Page {
             Heading { visible: section.modelData.title !== ""; text: section.modelData.title + "  ·  " + section.modelData.cards.length }
             GridLayout {
                 Layout.fillWidth: true
-                Layout.leftMargin: 16
-                Layout.rightMargin: 16
                 Layout.topMargin: 8
                 Layout.bottomMargin: 16
                 columns: width > 720 ? 3 : 2
@@ -316,8 +309,6 @@ Page {
             required property int index
             required property string cards
             Layout.fillWidth: true
-            Layout.leftMargin: 16
-            Layout.rightMargin: 16
             Layout.topMargin: index === 0 ? 8 : 12
             columns: width > 720 ? 3 : 2
             columnSpacing: 12

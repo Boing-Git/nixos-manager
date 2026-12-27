@@ -58,7 +58,7 @@ Item {
         grow.stop()
         shrink.restart()
     }
-    function pickAt(i) { const f = _pick; close(); if (f && i >= 0 && i < options.length) f(options[i]) }
+    function pickAt(i) { Sounds.play("tap"); const f = _pick; close(); if (f && i >= 0 && i < options.length) f(options[i]) }
     function labelOf(i) { return labels && labels[i] !== undefined ? labels[i] : String(options[i]) }
 
     MouseArea { anchors.fill: parent; enabled: menu.shown; onClicked: menu.close(); onWheel: wheel => wheel.accepted = true }

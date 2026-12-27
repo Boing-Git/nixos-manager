@@ -18,8 +18,6 @@ Page {
     // ── how this computer is: the version, the build it runs, how full /nix is ──
     Rectangle {
         Layout.fillWidth: true
-        Layout.leftMargin: 16
-        Layout.rightMargin: 16
         Layout.bottomMargin: 8
         implicitHeight: hero.implicitHeight + 48
         radius: Look.cornerExtraLarge
@@ -110,7 +108,7 @@ Page {
         help: "Switches to it now, but restarting brings back what you had (nixos-rebuild test)"
         Button {
             variant: "outlined"
-            text: "Temporary rebuild"
+            text: "Try it"
             enabled: !app.busy
             onClicked: app.start("test", "", "Temporary rebuild", "Switches to your config now without making it the boot default: restarting brings back what you had.")
         }

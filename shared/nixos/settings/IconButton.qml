@@ -14,6 +14,7 @@ Item {
     // a standard one on something other than a surface (a snackbar): its own content colour
     property color tint: "transparent"
     signal clicked()
+    onClicked: Sounds.play("tap")
 
     readonly property bool on: toggle && selected
     readonly property real side: size === "xs" ? 32 : 40

@@ -25,22 +25,21 @@ Page {
 
     // ── what it runs: programs, then services ──
     Repeater {
-        model: [{ key: "programs", title: "Programs it sets up", icon: "terminal" }, { key: "services", title: "Services it runs", icon: "settings_suggest" }]
+        model: [{ key: "programs", title: "Programs it sets up" }, { key: "services", title: "Services it runs" }]
         ColumnLayout {
             id: group
             required property var modelData
             readonly property var rows: page.info[modelData.key] || []
             visible: rows.length > 0
             Layout.fillWidth: true
-            spacing: 0
+            spacing: 2
             Heading { text: group.modelData.title + "  ·  " + group.rows.length }
             Repeater {
                 model: group.rows
                 ListRow {
                     required property var modelData
-                    icon: group.modelData.icon
                     label: modelData.name
-                    help: modelData.about
+                    help: (modelData.about || "").replace(/\s+/g, " ")
                     clickable: true
                     onClicked: app.show("options", { option: modelData.option })
                     Icon { name: "chevron_right"; color: Colors.on_surface_variant }
@@ -55,7 +54,6 @@ Page {
         model: page.mine
         ListRow {
             required property string modelData
-            icon: "tune"
             label: modelData.slice((page.info.prefix || "").length)
             help: "set here: " + page.info.mine[modelData]
             clickable: true
@@ -71,7 +69,6 @@ Page {
         Heading { text: "Packages it installs  ·  " + (page.info.packages || []).length }
         Button {
             Layout.topMargin: 12
-            Layout.rightMargin: 8
             variant: "text"
             icon: "package_2"
             text: "Add or remove"
@@ -80,8 +77,6 @@ Page {
     }
     Flow {
         Layout.fillWidth: true
-        Layout.leftMargin: 16
-        Layout.rightMargin: 16
         spacing: 8
         Repeater {
             model: page.info.packages || []
@@ -98,7 +93,6 @@ Page {
         Button {
             visible: (page.info.files || []).length > 10
             Layout.topMargin: 12
-            Layout.rightMargin: 8
             variant: "text"
             icon: page.allFiles ? "expand_less" : "expand_more"
             text: page.allFiles ? "Show fewer" : "Show all"
@@ -109,7 +103,6 @@ Page {
         model: (page.info.files || []).slice(0, page.allFiles ? undefined : 10)
         ListRow {
             required property string modelData
-            icon: "link"
             label: "~/" + modelData
         }
     }

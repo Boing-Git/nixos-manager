@@ -14,6 +14,7 @@ Item {
     readonly property alias menu: choices
     // the bottom is near (a screen or so away): an endless list loads its next page (Discover)
     signal nearEnd()
+    function toTop() { scroll.contentY = 0 }
 
     ColumnLayout {
         id: top
@@ -43,7 +44,7 @@ Item {
             id: col
             width: Math.min(scroll.width, 880)
             x: (scroll.width - width) / 2
-            spacing: 0
+            spacing: 2          // between a segmented list's rows
             Txt {
                 visible: page.note !== ""
                 Layout.fillWidth: true

@@ -11,6 +11,7 @@ Item {
     property string variant: "filled"      // filled | tonal | outlined | text
     property string size: "s"              // xs | s | m
     signal clicked()
+    onClicked: Sounds.play("tap")
 
     readonly property var spec: size === "xs" ? { h: 32, pad: 12, icon: 20, gap: 4, pressedR: Look.cornerSmall, role: "labelLarge" }
         : size === "m" ? { h: 56, pad: 24, icon: 24, gap: 8, pressedR: Look.cornerMedium, role: "titleMedium" }

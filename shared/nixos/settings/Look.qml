@@ -2,7 +2,7 @@ pragma Singleton
 import QtQuick
 import "curves.js" as C
 
-// How Settings looks: Material 3 Expressive, to the token (quickshell/Design language/src/tokens/
+// How Settings looks: Material 3 Expressive, to the token (docs/design-language/src/tokens/
 // defaults, AndroidX Material 3's own values). Colours always come from Colors (the matugen roles
 // every shell uses); type, shapes, state layers and motion come from here.
 QtObject {
@@ -54,7 +54,7 @@ QtObject {
     readonly property var defaultSpatial: C.springCurve(springs.defaultSpatial)
     // what springs out of the button that opened it (a menu): M3E's expressive fast spatial, the
     // one bounce in this calm tool
-    readonly property var pop: C.springCurve(springs.expressiveFastSpatial)
+    readonly property var pop: C.springCurve(Shared.reduceMotion ? springs.fastSpatial : springs.expressiveFastSpatial)
     readonly property int fast: effects.duration
     readonly property int medium: spatial.duration
 

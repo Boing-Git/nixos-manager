@@ -106,8 +106,6 @@ Page {
             id: bar
             visible: !app.railWide
             Layout.fillWidth: true
-            Layout.leftMargin: 16
-            Layout.rightMargin: 16
             Layout.bottomMargin: 8
             placeholder: "Search everything"
             Component.onCompleted: text = app.query
@@ -127,7 +125,12 @@ Page {
     }
 
     ListRow {
+        id: aiRow
         visible: page.q !== "" && !page.aiShown
+        Layout.topMargin: page.aiBusy ? 12 : 0
+        Layout.bottomMargin: page.aiBusy ? 12 : 0
+        AiGlow { id: rowGlow; parent: aiRow; anchors.fill: parent; z: -1; radius: Look.cornerLarge; thinking: page.aiBusy; theme: [Colors.primary, Colors.tertiary, Colors.secondary] }
+        behind: AiGlow { of: rowGlow; anchors.fill: parent; radius: Look.cornerLarge }
         icon: "auto_awesome"
         label: page.aiBusy ? "Asking the local AI…" : "Ask the local AI"
         help: page.aiBusy ? "It looks through your options and nixpkgs for “" + page.aiFor + "”. A few seconds."
@@ -135,15 +138,8 @@ Page {
         clickable: !page.aiBusy
         onClicked: page.askAI()
     }
-    Heading { visible: page.aiShown; text: "The local AI" }
-    Txt {
+    AiAnswer {
         visible: page.aiShown
-        Layout.fillWidth: true
-        Layout.leftMargin: 16
-        Layout.rightMargin: 16
-        Layout.bottomMargin: 8
-        role: "bodyLarge"
-        wrapMode: Text.Wrap
         text: page.aiShown ? (page.ai.answer || "It found nothing for that.") : ""
     }
     Repeater {
@@ -162,8 +158,7 @@ Page {
         ListRow {
             id: aiPkg
             required property var modelData
-            icon: "package_2"
-            image: Quickshell.iconPath(modelData.name, true)
+            appIcon: modelData.name
             label: modelData.name
             help: modelData.why || modelData.about
             clickable: true
@@ -234,7 +229,7 @@ Page {
         ListRow {
             id: pkg
             required property var modelData
-            icon: "package_2"
+            appIcon: modelData.attr
             label: modelData.attr + (modelData.version ? "  " + modelData.version : "")
             help: modelData.description
             clickable: true
